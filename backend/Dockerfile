@@ -1,4 +1,4 @@
-FROM python:3.12.7-slim-bullseye
+FROM python:3.12.7-slim-bookworm
 
 # curl for the health check
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
