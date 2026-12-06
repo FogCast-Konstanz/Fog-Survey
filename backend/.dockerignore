@@ -1,0 +1,6 @@
+.gitignore
+venv
+__pycache__
+*.db
+data
+.env

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FogCast – Webcam-Auswertung</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Arbeitswerkzeug, nüchtern
+   IDEA: Messprotokoll neben dem Kamerabild
+   PICTURE: Kamerabild mit eingezeichneten Messbereichen, darunter Zeitreihe
+   COLOUR and TYPE: wie Umfrage (Seetiefe, Nebelweiß, Natrium-Orange), Archivo + Inter
+   LAYOUT: Kopfleiste, dann pro Kamera: Bild links, Kennzahlen rechts, Verlauf darunter */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1419);--ink:light-dark(#0f1c24,#e7eef1);--mute:light-dark(#53636c,#9fb0b8);
+--lake:#12303d;--line:light-dark(#d5dee2,#22404c);--card:light-dark(#f6f9fa,#10212a);--acc:#ff8a1f;--blue:light-dark(#1f6f8f,#6cc3e0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0 0 .3em}h1{font-size:32px}h2{font-size:22px}
+.band{padding:24px max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--lake);color:#eef4f6}header p{color:#bcd0d8;margin:0}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+button,.btn{font:600 15px Inter;min-height:44px;padding:9px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+header button,header .btn{background:#1b4252;border-color:#2b5868;color:#fff}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d00}
+input,select{font:16px Inter;min-height:44px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.cam{border:1.5px solid var(--line);border-radius:14px;padding:18px;margin-bottom:24px;background:var(--bg)}
+.head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;align-items:start}
+.pic{position:relative;background:#0c2530;border-radius:10px;overflow:hidden;aspect-ratio:16/9;user-select:none;touch-action:none;cursor:crosshair}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.pic .empty{position:absolute;inset:0;display:grid;place-items:center;color:#9fbac4;text-align:center;padding:16px}
+.roi{position:absolute;border:2px solid var(--acc);background:rgba(255,138,31,.12);pointer-events:none}
+.roi span{position:absolute;left:-2px;top:-24px;background:var(--acc);color:#1a0d00;font:600 12px Inter;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.roi.nah{border-color:#6cc3e0;background:rgba(108,195,224,.12)}.roi.nah span{background:#6cc3e0}
+.roi.draft{border-style:dashed}.roi.top span{top:2px;left:2px}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.err{color:light-dark(#a33a00,#ffb26b);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rois{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1.5px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px}
+.chip button{min-height:32px;padding:2px 10px;border-radius:999px}
+.fig{position:relative;height:240px;margin-top:16px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--lake);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Webcam-Auswertung</h1>
+  <p>Messbereiche festlegen, Kennzahlen prüfen und mit den Umfrage-Stimmen vergleichen.</p>
+  <div class="bar">
+    <input id="token" type="password" placeholder="Admin-Token" aria-label="Admin-Token" style="width:180px">
+    <button id="fetch">Jetzt auswerten</button>
+    <a class="btn" id="dlVotes" href="api/export.csv">Stimmen + Kennzahlen (CSV)</a>
+    <a class="btn" id="dlSnaps" href="api/snapshots.csv">Webcam-Zeitreihe (CSV)</a>
+    <a class="btn" href="./">Zur Umfrage</a>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <p class="note" style="margin:0 0 18px">Bereich einzeichnen: Name wählen, dann im Bild ziehen. <b>fern</b> = Horizont / anderes Ufer, <b>nah</b> = Objekte im Vordergrund. Aus beiden entsteht das Kantenverhältnis (fern ÷ nah): nahe 1 = klare Sicht, gegen 0 = Ferne verschwunden. Das Bild hier wird live geladen und nicht gespeichert. Geänderte Bereiche gelten für alle neuen Bilder; bereits gespeicherte Werte bleiben unverändert.</p>
+  <div id="cams"></div>
+</div></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),3500)};
+const tok=$('#token');try{tok.value=localStorage.getItem('fc_admin')||''}catch{}
+const setLinks=()=>{const q=tok.value?'?token='+encodeURIComponent(tok.value):'';$('#dlVotes').href='api/export.csv'+q;$('#dlSnaps').href='api/snapshots.csv'+q};setLinks();
+tok.addEventListener('change',()=>{try{localStorage.setItem('fc_admin',tok.value)}catch{};setLinks();load()});
+async function api(p,o={}){const r=await fetch('api'+p,{...o,headers:{'Content-Type':'application/json','X-Admin-Token':tok.value,...(o.headers||{})}});if(!r.ok)throw new Error(r.status===403?'Kein Zugriff – Admin-Token prüfen':'Fehler '+r.status);return r.json()}
+const fmt=(v,d=3)=>v==null?'–':(+v).toFixed(d);
+const METRICS=[['mean','Helligkeit',1],['contrast','Kontrast (p95/p5)',3],['edges','Kantenstärke',2],['dark','Dark Channel',3],['saturation','Sättigung',3]];
+const state={};
+
+async function load(){
+  let cams,votes=[];
+  try{cams=await api('/cams')}catch(e){$('#cams').innerHTML=`<p class="err">Server nicht erreichbar: ${esc(e.message)}</p>`;return}
+  try{votes=await api('/votes?days=3')}catch{}
+  $('#cams').innerHTML=cams.map(c=>`<section class="cam" id="cam-${esc(c.id)}"></section>`).join('');
+  for(const c of cams){
+    let snaps=[];try{snaps=await api(`/snapshots?cam=${encodeURIComponent(c.id)}&hours=48`)}catch{}
+    state[c.id]={cam:c,rois:structuredClone(c.rois||[]),snaps,votes};
+    draw(c.id);
+  }
+}
+
+function draw(id){
+  const s=state[id],c=s.cam,last=s.snaps.at(-1),el=document.getElementById('cam-'+id);
+  const m=last?.metrics||{};
+  const roiNames=Object.keys(m.rois||{});
+  el.innerHTML=`
+  <div class="head"><h2>${esc(c.name)}</h2>
+    <label class="note" style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" data-k="enabled" ${c.enabled?'checked':''} style="min-height:auto;width:20px;height:20px"> aktiv</label></div>
+  ${c.source==='windy'?`<div class="bar" style="margin:0 0 12px"><label class="note" style="margin:0">Windy-ID <input data-k="windy_id" value="${esc(c.windy_id||'')}" style="width:150px"></label>${c.link?`<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">Windy ↗</a>`:''}</div>`:''}
+  ${c.error?`<p class="err">Letzter Abruf fehlgeschlagen – ${esc(c.error)}</p>`:''}
+  <div class="grid">
+    <div>
+      <div class="pic">${c.enabled?`<img src="api/cams/${encodeURIComponent(c.id)}/preview?token=${encodeURIComponent(tok.value)}&t=${Date.now()}" alt="Live-Bild ${esc(c.name)}" draggable="false" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'empty',textContent:'Live-Bild nicht abrufbar (Admin-Token, Windy-Key oder Kamera-ID prüfen).'}))">`:'<div class="empty">Kamera ist nicht aktiv. Windy-ID eintragen und „aktiv“ anhaken.</div>'}
+        ${s.rois.map(r=>`<div class="roi ${esc(r.name)}${r.y<.09?' top':''}" style="left:${r.x*100}%;top:${r.y*100}%;width:${r.w*100}%;height:${r.h*100}%"><span>${esc(r.name)}</span></div>`).join('')}</div>
+      <p class="note">${last?`Letzte Auswertung ${new Date(last.taken||last.fetched).toLocaleString('de-DE')} · Sonnenhöhe ${fmt(last.sun_elev,1)}° ${last.sun_elev<3?'– <b>zu dunkel, Werte nur bedingt nutzbar</b>':''} · ${s.snaps.length} Auswertungen in 48 h`:''}</p>
+      <div class="bar" style="margin-top:10px">
+        <select data-k="roiname" aria-label="Name des Bereichs"><option>fern</option><option>nah</option><option>himmel</option><option>mitte</option></select>
+        <button data-a="save" class="pri">Bereiche speichern</button>
+      </div>
+      <div class="rois">${s.rois.map((r,i)=>`<span class="chip">${esc(r.name)} <button data-a="del" data-i="${i}" aria-label="${esc(r.name)} löschen">✕</button></span>`).join('')}</div>
+    </div>
+    <div>
+      <table><thead><tr><th>Kennzahl</th><th class="n">Bild</th>${roiNames.map(n=>`<th class="n">${esc(n)}</th>`).join('')}</tr></thead><tbody>
+      ${METRICS.map(([k,l,d])=>`<tr><td>${l}</td><td class="n">${fmt(m.gesamt?.[k],d)}</td>${roiNames.map(n=>`<td class="n">${fmt(m.rois[n][k],d)}</td>`).join('')}</tr>`).join('')}
+      <tr><td><b>Kantenverhältnis fern/nah</b></td><td class="n" colspan="${roiNames.length+1}"><b>${fmt(m.edge_ratio)}</b></td></tr>
+      </tbody></table>
+      <p class="note">Nebel senkt Kontrast, Kanten und Sättigung und hebt Dark Channel und Helligkeit. Am aussagekräftigsten ist der Vergleich mit einem klaren Tag derselben Kamera.</p>
+    </div>
+  </div>
+  <div class="fig"><svg></svg></div>
+  <div class="legend"><span><i style="background:var(--blue)"></i>Kantenverhältnis fern/nah (links, 0–1.2; hohle Punkte = Nacht)</span><span><i style="background:var(--acc);height:10px;width:10px;border-radius:50%"></i>Umfrage: Nebelstärke 0–5 Sterne (rechts)</span><span>letzte 48 h</span></div>`;
+
+  el.querySelector('[data-a=save]').onclick=()=>save(id);
+  el.querySelectorAll('[data-a=del]').forEach(b=>b.onclick=()=>{s.rois.splice(+b.dataset.i,1);draw(id)});
+  el.querySelector('[data-k=enabled]').onchange=e=>patch(id,{enabled:e.target.checked});
+  const wid=el.querySelector('[data-k=windy_id]');if(wid)wid.onchange=e=>patch(id,{windy_id:e.target.value.trim()});
+  bindDraw(id,el.querySelector('.pic'),el.querySelector('[data-k=roiname]'));
+  chart(id,el.querySelector('svg'));
+}
+
+function bindDraw(id,pic,sel){
+  let start=null,box=null;
+  const pos=e=>{const r=pic.getBoundingClientRect();return[Math.min(Math.max((e.clientX-r.left)/r.width,0),1),Math.min(Math.max((e.clientY-r.top)/r.height,0),1)]};
+  pic.onpointerdown=e=>{start=pos(e);pic.setPointerCapture(e.pointerId);box=document.createElement('div');box.className='roi draft';pic.appendChild(box)};
+  pic.onpointermove=e=>{if(!start)return;const[x,y]=pos(e);Object.assign(box.style,{left:Math.min(x,start[0])*100+'%',top:Math.min(y,start[1])*100+'%',width:Math.abs(x-start[0])*100+'%',height:Math.abs(y-start[1])*100+'%'})};
+  pic.onpointerup=e=>{if(!start)return;const[x,y]=pos(e);const r={name:sel.value,x:Math.min(x,start[0]),y:Math.min(y,start[1]),w:Math.abs(x-start[0]),h:Math.abs(y-start[1])};start=null;
+    if(r.w<.02||r.h<.02){box.remove();return}
+    const s=state[id];s.rois=s.rois.filter(o=>o.name!==r.name);s.rois.push(r);draw(id);toast(`Bereich „${r.name}“ gesetzt – noch speichern.`)};
+}
+
+async function patch(id,body){try{await api('/cams/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify(body)});toast('Gespeichert');load()}catch(e){toast(e.message)}}
+async function save(id){
+  try{const r=await api('/cams/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify({rois:state[id].rois})});toast('Gespeichert – gilt ab dem nächsten Bild');load()}catch(e){toast(e.message)}
+}
+
+function chart(id,svg){
+  const s=state[id];
+  const plot=()=>{
+    const W=svg.clientWidth,H=svg.clientHeight,L=36,R=34,T=10,B=24;
+    const t1=Date.now(),t0=t1-48*3600e3,X=t=>L+(t-t0)/(t1-t0)*(W-L-R),Y=v=>T+(1-v/1.2)*(H-T-B),YL=l=>T+(1-Math.min(l,5)/5)*(H-T-B);
+    const pts=s.snaps.filter(p=>p.edge_ratio!=null).map(p=>[X(new Date(p.taken||p.fetched)),Y(Math.min(p.edge_ratio,1.2)),p.sun_elev]);
+    const path=pts.map(([x,y],i)=>(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)).join('');
+    const dots=pts.map(([x,y,sun])=>`<circle cx="${x}" cy="${y}" r="3" stroke="var(--blue)" stroke-width="1.5" fill="${sun>0?'var(--blue)':'var(--bg)'}"><title>${sun>0?'Tag':'Nacht/Dämmerung – Werte unsicher'}</title></circle>`).join('');
+    const vs=s.votes.map(v=>[X(new Date(v.received)),YL(v.level)]).filter(([x])=>x>=L);
+    const ticks=[];for(let h=Math.ceil(t0/21600e3)*21600e3;h<t1;h+=21600e3)ticks.push(h);
+    const narrow=W<520;
+    svg.innerHTML=`
+      ${[0,.4,.8,1.2].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}</text>`).join('')}
+      ${[0,1,2,3,4,5].map(l=>`<text x="${W-R+6}" y="${YL(l)+4}" font-size="11" fill="var(--acc)">${l?l+'★':'0'}</text>`).join('')}
+      ${ticks.filter((_,i)=>!narrow||i%2===0).map(h=>`<text x="${X(h)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mute)">${new Date(h).toLocaleString('de-DE',{weekday:'short',hour:'2-digit'})}</text>`).join('')}
+      <path d="${path}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-opacity=".6"/>${dots}
+      ${vs.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="var(--acc)" fill-opacity=".8"/>`).join('')}
+      ${!pts.length&&!vs.length?`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="13">Noch keine Daten in den letzten 48 h</text>`:''}`;
+  };
+  const ro=new ResizeObserver(plot);ro.observe(svg);
+}
+
+$('#fetch').onclick=async()=>{
+  $('#fetch').disabled=true;$('#fetch').textContent='Werte aus …';
+  try{const r=await api('/snapshots/fetch',{method:'POST'});const bad=Object.entries(r).filter(([,v])=>!v.ok);
+    toast(bad.length?`${bad.length} Kamera(s) fehlgeschlagen – siehe Hinweise`:`${Object.keys(r).length} Kamera(s) ausgewertet`);await load()}
+  catch(e){toast(e.message)}
+  $('#fetch').disabled=false;$('#fetch').textContent='Jetzt auswerten';
+};
+load();
+}
+</script>
+</body>
+</html>

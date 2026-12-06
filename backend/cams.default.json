@@ -1,0 +1,57 @@
+[
+  {
+    "id": "ks-suedost",
+    "name": "Konstanz – Blick Südost",
+    "source": "windy",
+    "windy_id": "1605181911",
+    "enabled": true,
+    "rois": [
+      {"name": "fern", "x": 0.05, "y": 0.30, "w": 0.90, "h": 0.15},
+      {"name": "nah",  "x": 0.05, "y": 0.65, "w": 0.90, "h": 0.30}
+    ]
+  },
+  {
+    "id": "ks-ost",
+    "name": "Konstanz – Blick Ost",
+    "source": "windy",
+    "windy_id": "1643459529",
+    "enabled": true,
+    "rois": [
+      {"name": "fern", "x": 0.05, "y": 0.30, "w": 0.90, "h": 0.15},
+      {"name": "nah",  "x": 0.05, "y": 0.65, "w": 0.90, "h": 0.30}
+    ]
+  },
+  {
+    "id": "flugplatz-nw",
+    "name": "Flugplatz Konstanz – Nordwest",
+    "source": "windy",
+    "windy_id": "",
+    "enabled": false,
+    "rois": [
+      {"name": "fern", "x": 0.05, "y": 0.30, "w": 0.90, "h": 0.15},
+      {"name": "nah",  "x": 0.05, "y": 0.65, "w": 0.90, "h": 0.30}
+    ]
+  },
+  {
+    "id": "flugplatz-no",
+    "name": "Flugplatz Konstanz – Nordost",
+    "source": "windy",
+    "windy_id": "",
+    "enabled": false,
+    "rois": [
+      {"name": "fern", "x": 0.05, "y": 0.30, "w": 0.90, "h": 0.15},
+      {"name": "nah",  "x": 0.05, "y": 0.65, "w": 0.90, "h": 0.30}
+    ]
+  },
+  {
+    "id": "eigene-kamera",
+    "name": "Beispiel: Kamera mit direkter Bild-URL",
+    "source": "url",
+    "url": "https://example.org/webcam/current.jpg",
+    "enabled": false,
+    "rois": [
+      {"name": "fern", "x": 0.05, "y": 0.30, "w": 0.90, "h": 0.15},
+      {"name": "nah",  "x": 0.05, "y": 0.65, "w": 0.90, "h": 0.30}
+    ]
+  }
+]

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FogCast – Nebel-Umfrage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, wissenschaftlich-freundlich, kurz – eine Frage pro Schritt
+   IDEA: eine Sichtweiten-Tafel wie am Flugplatz, die sich mit dem Nebel füllt
+   PICTURE: Konstanzer Seeufer-Szene (Münster, See, Laterne), Nebelschichten je Stufe
+   COLOUR and TYPE: Seetiefe #12303d, Nebelweiß, Natriumlampen-Orange als Akzent; Archivo + Inter
+   LAYOUT: Szene oben, darunter ein ruhiges Formular in einer Spalte, dann Webcams, Ergebnisse, QR */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1419);--ink:light-dark(#0f1c24,#e7eef1);--mute:light-dark(#53636c,#9fb0b8);
+--lake:#12303d;--lake2:light-dark(#e4ecef,#132730);--line:light-dark(#d5dee2,#22404c);
+--acc:#ff8a1f;--acc-ink:#1a0d00;--card:light-dark(#f6f9fa,#10212a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,48px);font-weight:800}h2{font-size:clamp(24px,3vw,32px);font-weight:700}h3{font-size:17px;font-weight:700;margin-bottom:.5em}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}.narrow{max-width:720px;margin:0 auto}
+.hero{background:var(--lake);color:#eef4f6;padding-bottom:0}
+.hero p{color:#bcd0d8;max-width:60ch;margin:0 0 18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px;font-size:14px;color:#9fbac4}
+.top b{color:#fff;font-family:Archivo;font-size:18px}
+.fig{position:relative;aspect-ratio:800/340;max-height:52vh;width:100%;border-radius:14px 14px 0 0;overflow:hidden}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fogl{transition:opacity .6s ease}@media(prefers-reduced-motion:reduce){.fogl{transition:none}}
+.scale{display:flex;justify-content:space-between;gap:4px;background:#0c2530;padding:10px 12px;border-radius:0 0 14px 14px;font-size:13px;color:#9fbac4;flex-wrap:wrap}
+.scale b{color:#fff}
+form{display:grid;gap:26px}
+fieldset{border:0;margin:0;padding:0}
+legend{font-family:Archivo;font-weight:700;font-size:19px;margin-bottom:10px;padding:0}
+legend small{display:block;font:400 14px Inter;color:var(--mute);margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;background:var(--card);font-weight:500}
+.chips input:checked+span{background:var(--lake);border-color:var(--lake);color:#fff}
+:root:not([data-theme=light]) .chips input:checked+span{box-shadow:0 0 0 2px var(--acc) inset}
+.chips input:focus-visible+span,button:focus-visible,select:focus-visible,textarea:focus-visible,input[type=text]:focus-visible,input[type=range]:focus-visible,input[type=url]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.stars{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.stars .none{position:relative}.stars .none input{position:absolute;opacity:0;inset:0}
+.stars .none span{display:inline-flex;align-items:center;min-height:48px;padding:8px 16px;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;background:var(--card);font-weight:500}
+.stars .none input:checked+span{background:var(--lake);border-color:var(--lake);color:#fff}
+.stars .row{display:inline-flex;gap:2px}
+.star{position:relative;display:inline-grid;place-items:center;width:52px;height:52px;cursor:pointer}
+.star input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.star svg{width:42px;height:42px;fill:transparent;stroke:var(--mute);stroke-width:1.6;transition:transform .15s,fill .15s}
+.star.on svg{fill:var(--acc);stroke:var(--acc)}
+.star.hov svg{fill:color-mix(in srgb,var(--acc) 45%,transparent);stroke:var(--acc)}
+.star:hover svg{transform:scale(1.12)}
+.star input:focus-visible+svg{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.pstars{display:flex;justify-content:space-between;gap:2px}
+.pstars button{flex:1;min-height:56px;padding:4px;border:0;background:none;display:grid;place-items:center}
+.pstars button svg{width:42px;height:42px;fill:transparent;stroke:var(--mute);stroke-width:1.6}
+.pstars button.hov svg{fill:var(--acc);stroke:var(--acc)}
+.pscale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:-4px}
+@media(prefers-reduced-motion:reduce){.star svg{transition:none}.star:hover svg{transform:none}}
+.lvl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.lvl strong{font-family:Archivo;font-size:24px}.lvl em{font-style:normal;color:var(--mute)}
+button{font:600 16px Inter;min-height:44px;padding:10px 20px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+button.dark{background:var(--lake);border-color:var(--lake);color:#fff}
+select,textarea,input[type=url],input[type=text]{font:16px Inter;width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.loc{display:grid;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.locrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{font-size:14px;color:var(--mute);margin:0}
+.ok{color:light-dark(#0b6b3a,#6fdc9c)}.warn{color:light-dark(#9a4a00,#ffb26b)}
+.alt{background:var(--lake2)}
+.cams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.cam{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.cam .frame{aspect-ratio:16/10;background:#0c2530;position:relative}
+.cam iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cam .empty{position:absolute;inset:0;display:grid;place-items:center;color:#9fbac4;padding:16px;text-align:center;font-size:14px}
+.cam .meta{padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.cam a{color:inherit;font-weight:600}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:22px;border-radius:6px;background:var(--lake)}
+:root:not([data-theme=light]) .bar i{background:light-dark(var(--lake),#5aa3bd)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;align-items:start}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.qr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start}
+.poster{background:#fff;color:#0f1c24;border-radius:14px;padding:20px;text-align:center;width:260px;border:1.5px solid var(--line)}
+.poster h3{font-size:22px;margin:0 0 4px}.poster p{margin:6px 0 0;font-size:13px;color:#53636c;overflow-wrap:anywhere}
+#qrbox{display:grid;place-items:center;margin:12px auto;width:200px;height:200px}#qrbox svg{width:100%;height:100%}
+dialog{border:0;border-radius:18px;padding:0;max-width:min(440px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(8,22,29,.62);backdrop-filter:blur(3px)}
+.dlg-top{background:var(--lake);color:#fff;padding:22px 22px 18px}
+.dlg-top p{margin:0;color:#bcd0d8;font-size:14px}
+.dlg-body{padding:18px 22px 22px;display:grid;gap:10px}
+.dlg-body>button{width:100%;font-size:17px}
+.skip{background:none;border:0;color:var(--mute);text-align:center!important;font-weight:500}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--lake);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:600px){.qr{grid-template-columns:1fr}.poster{margin:0 auto}.bar{grid-template-columns:6em minmax(0,1fr) 2.5em}}
+@media print{body *{visibility:hidden}.poster,.poster *{visibility:visible}.poster{position:fixed;inset:0;margin:auto;width:12cm;height:fit-content;border:0}#qrbox{width:9cm;height:9cm}}
+</style>
+</head>
+<body>
+
+<dialog id="pop" aria-labelledby="popTitle">
+  <div class="dlg-top"><h2 id="popTitle">Wie neblig ist es gerade?</h2><p>Kurze Frage für das Nebel-Forschungsprojekt der HTWG Konstanz. Dauert 20 Sekunden.</p></div>
+  <div class="dlg-body">
+    <div class="pstars" id="popStars"></div>
+    <div class="pscale"><span>leichter Dunst</span><span>sehr dichter Nebel</span></div>
+    <button data-lvl="0">Kein Nebel, klare Sicht</button>
+    <button class="skip" data-lvl="">Jetzt nicht</button>
+  </div>
+</dialog>
+
+<header class="band hero">
+  <div class="wrap">
+    <div class="top"><b>FogCast</b><span>HTWG Konstanz · Wetterstation &amp; Nebelforschung</span></div>
+    <h1>Wie neblig ist es bei dir?</h1>
+    <p>Jeder nimmt Nebel anders wahr. Mit deiner Einschätzung bauen wir eine Konstanzer Nebelskala auf und vergleichen sie mit Messwerten und Webcam-Bildern.</p>
+    <div class="fig" aria-label="Seeufer-Szene, zeigt die gewählte Nebelstufe">
+      <svg viewBox="0 0 800 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fa9bb"/><stop offset="1" stop-color="#d7e5ea"/></linearGradient>
+          <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d8a9c"/><stop offset="1" stop-color="#1d4757"/></linearGradient>
+          <linearGradient id="fog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef3f5" stop-opacity="0"/><stop offset=".35" stop-color="#eef3f5"/><stop offset="1" stop-color="#e4ecef"/></linearGradient>
+          <radialGradient id="glow"><stop offset="0" stop-color="#ffb36b" stop-opacity=".95"/><stop offset="1" stop-color="#ff8a1f" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="800" height="340" fill="url(#sky)"/>
+        <path d="M0 178 L90 140 L150 160 L230 118 L300 150 L370 112 L450 150 L520 124 L600 156 L680 128 L800 162 L800 200 L0 200Z" fill="#a9c2cc"/>
+        <path d="M150 150 l80-32 l30 14 l-40 4z M520 124 l40 14 l-30 4z" fill="#f4f8f9" opacity=".9"/>
+        <rect class="fogl" id="f1" y="90" width="800" height="130" fill="url(#fog)"/>
+        <rect y="196" width="800" height="144" fill="url(#lake)"/>
+        <g fill="#2b4a57">
+          <rect x="420" y="168" width="200" height="32"/><rect x="440" y="150" width="34" height="50"/><rect x="560" y="156" width="40" height="44"/>
+          <rect x="498" y="104" width="22" height="96"/><path d="M496 104 L509 80 L522 104Z"/><rect x="474" y="138" width="24" height="62"/>
+          <rect x="626" y="176" width="90" height="24"/><rect x="350" y="180" width="70" height="20"/>
+        </g>
+        <path d="M430 204 h180 M470 212 h110" stroke="#9fc0cc" stroke-width="2" opacity=".5"/>
+        <rect class="fogl" id="f2" y="120" width="800" height="150" fill="url(#fog)"/>
+        <path d="M0 290 Q200 270 400 286 T800 280 V340 H0Z" fill="#163a47"/>
+        <g fill="#0e2731"><rect x="118" y="196" width="5" height="96"/><path d="M106 200 h30 l-6-8 h-18z"/></g>
+        <circle id="glowc" cx="121" cy="204" r="34" fill="url(#glow)" class="fogl"/>
+        <g fill="#0e2731"><rect x="690" y="236" width="8" height="58"/><ellipse cx="694" cy="226" rx="38" ry="34"/></g>
+        <rect class="fogl" id="f3" y="0" width="800" height="340" fill="#e9f0f2"/>
+      </svg>
+    </div>
+    <div class="scale"><span>Deine Einschätzung: <b id="sceneLbl">–</b></span><span id="sceneVis">Wähle unten die Sterne</span></div>
+  </div>
+</header>
+
+<main>
+<section class="band" id="umfrage">
+  <div class="narrow">
+    <h2>Deine Beobachtung</h2>
+    <p class="note" style="margin-bottom:22px">Gespeichert werden Zeitpunkt, Ort, deine Antworten und dein Name. Ein Spitzname reicht völlig.</p>
+    <form id="f">
+      <fieldset>
+        <legend>1. Wie neblig ist es gerade?<small>1 Stern = leichter Dunst, 5 Sterne = sehr dichter Nebel. Dein Gefühl zählt, nicht die „richtige“ Antwort.</small></legend>
+        <div class="stars" id="qFog" role="radiogroup" aria-label="Nebelstärke">
+          <label class="none"><input type="radio" name="level" value="0" required><span>Kein Nebel</span></label>
+          <span class="row" id="starRow"></span>
+        </div>
+        <div class="lvl" id="lvlTxt" aria-live="polite"><strong id="lvlName">Noch nicht gewählt</strong><em id="lvlDesc">Tippe auf die Sterne</em></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>2. Wie sieht es aus?</legend>
+        <div class="chips" id="qType"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>3. Wo bist du?<small>Standort per GPS oder Ort auswählen.</small></legend>
+        <div class="loc">
+          <div class="locrow"><button type="button" class="dark" id="gpsBtn">Aktuellen Standort verwenden</button><span class="note" id="gpsMsg"></span></div>
+          <label for="station" class="note">oder Ort auswählen</label>
+          <select id="station" name="station"></select>
+          <div class="chips">
+            <label><input type="radio" name="where" value="draussen" checked><span>Draußen</span></label>
+            <label><input type="radio" name="where" value="fenster"><span>Blick durchs Fenster</span></label>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><label for="uname">4. Dein Name</label><small>Echter Name oder Fantasiename, z. B. „Nebelkrähe“. Wird nicht öffentlich angezeigt.</small></legend>
+        <input type="text" id="uname" name="name" maxlength="40" autocomplete="nickname" placeholder="Name oder Spitzname" required>
+      </fieldset>
+
+      <fieldset>
+        <legend><label for="comment">5. Anmerkung (optional)</label></legend>
+        <textarea id="comment" name="comment" rows="2" maxlength="300" placeholder="z. B. „Seerhein komplett weg, Münster nicht sichtbar“"></textarea>
+      </fieldset>
+
+      <div class="locrow"><button class="pri" type="submit">Beobachtung absenden</button><span class="note" id="saveMsg"></span></div>
+    </form>
+  </div>
+</section>
+
+<section class="band alt" id="webcams">
+  <div class="wrap">
+    <h2>Live-Webcams Konstanz</h2>
+    <p class="note" style="margin-bottom:18px">Zum Vergleichen: Wie sieht es an anderen Stellen der Stadt aus? Live-Bilder von Windy.</p>
+    <div class="cams" id="cams"></div>
+  </div>
+</section>
+
+<section class="band" id="ergebnisse">
+  <div class="wrap grid2">
+    <div>
+      <h2>Heute in Konstanz</h2>
+      <p class="note" id="statNote" style="margin-bottom:16px"></p>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div>
+      <h3>Letzte Beobachtungen</h3>
+      <div class="scroll"><table><thead><tr><th>Zeit</th><th>Ort</th><th>Nebel</th><th>Art</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="locrow" style="margin-top:14px"><button type="button" id="csvBtn">CSV exportieren</button><button type="button" id="jsonBtn">JSON exportieren</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="qr">
+  <div class="wrap qr">
+    <div>
+      <h2>QR-Code für Aushänge</h2>
+      <p class="note" style="margin-bottom:16px">Pro Aushang-Ort einen eigenen Code drucken: Dann ist der Standort beim Scannen schon ausgefüllt.</p>
+      <div style="display:grid;gap:12px;max-width:520px">
+        <label for="qrUrl" class="note">Adresse der Webseite</label>
+        <input type="url" id="qrUrl">
+        <label for="qrStation" class="note">Ort des Aushangs</label>
+        <select id="qrStation"></select>
+        <div class="locrow"><button type="button" class="dark" id="qrPrint">Plakat drucken</button><span class="note" id="qrLink"></span></div>
+      </div>
+    </div>
+    <div class="poster"><h3>Ist es neblig?</h3><p style="font-size:14px;color:#0f1c24">Scannen &amp; in 20 Sek. abstimmen</p><div id="qrbox"></div><p id="qrCap">HTWG Konstanz · FogCast</p></div>
+  </div>
+</section>
+</main>
+
+<footer class="band"><div class="wrap">FogCast · Prototyp der Nebel-Umfrage · HTWG Konstanz</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="qrcode.js"></script>
+<script>
+{
+/* ===== Konfiguration ===== */
+const API = 'api';             // relativ: läuft unter /umfrage/ hinter nginx (/api/ gehört dem Data-Interface)
+const CAMS = [                 // Windy-Webcam-IDs (windy.com/webcams/<ID>)
+  {id:'1605181911', name:'Konstanz – Blick Südost'},
+  {id:'1643459529', name:'Konstanz – Blick Ost'},
+  {id:'',           name:'Flugplatz Konstanz – Nordwest', hint:'ID auf windy.com/webcams suchen und eintragen'},
+  {id:'',           name:'Flugplatz Konstanz – Nordost',  hint:'ID auf windy.com/webcams suchen und eintragen'}
+];
+const STATIONS = [
+  ['htwg','HTWG Campus',47.6677,9.1700],['uni','Universität Konstanz (Gießberg)',47.6894,9.1869],
+  ['altstadt','Altstadt / Hafen',47.6600,9.1770],['petershausen','Petershausen / Seerhein',47.6700,9.1790],
+  ['paradies','Paradies',47.6620,9.1650],['fuerstenberg','Fürstenberg',47.6730,9.1530],
+  ['wollmatingen','Wollmatingen',47.6890,9.1430],['flugplatz','Flugplatz Konstanz',47.6814,9.1393],
+  ['staad','Allmannsdorf / Staad',47.6830,9.2000],['litzelstetten','Litzelstetten / Mainau',47.7050,9.1900],
+  ['dettingen','Dettingen-Wallhausen',47.7300,9.1100],['reichenau','Reichenau',47.6900,9.0600],
+  ['kreuzlingen','Kreuzlingen (CH)',47.6500,9.1750]
+].map(([id,name,lat,lon])=>({id,name,lat,lon}));
+const LEVELS = [   // [Name, Beschreibung, Deckkraft der 3 Nebelschichten in der Szene]
+  ['Kein Nebel','Klare Sicht, anderes Ufer bzw. Alpen gut sichtbar',[0,0,0]],
+  ['Leichter Dunst','Ferne Konturen leicht verschwommen',[.4,0,0]],
+  ['Dunst','Anderes Ufer nur noch blass zu erkennen',[.85,.3,0]],
+  ['Nebel','Ufer verschwunden, Gebäude in der Nähe noch klar',[1,.7,.1]],
+  ['Dichter Nebel','Nur noch wenige hundert Meter, Laternen leuchten',[1,1,.45]],
+  ['Sehr dichter Nebel','Kaum etwas zu sehen, unter ca. 50 m',[1,1,.8]]
+];
+const TYPES = [['boden','Nebel am Boden'],['hoch','Hochnebel (grau, Sicht gut)'],['schwaden','Nebelschwaden'],['see','Nebel nur über dem See'],['unsicher','weiß nicht']];
+
+/* ===== Helfer ===== */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = ()=>new Date().toLocaleDateString('sv-SE');
+const store = {get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const toast = t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),3200)};
+const params = new URLSearchParams(location.search);
+const stName = id=>STATIONS.find(s=>s.id===id)?.name||(id==='gps'?'GPS-Standort':id||'–');
+function dist(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+
+/* ===== Formular aufbauen ===== */
+const chips=(el,name,arr)=>el.innerHTML=arr.map(([v,l])=>`<label><input type="radio" name="${name}" value="${v}"><span>${l}</span></label>`).join('');
+chips($('#qType'),'type',TYPES);
+const opts=STATIONS.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+$('#station').innerHTML=`<option value="">– Ort wählen –</option>`+opts+`<option value="gps">Mein GPS-Standort</option>`;
+$('#qrStation').innerHTML=`<option value="">Ohne festen Ort</option>`+opts;
+
+/* Nebelstärke als Sterne (0 = kein Nebel, 1–5 Sterne) ↔ Szene */
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.3l-5.8 3.1 1.2-6.5L2.6 9.4l6.5-.8z" stroke-linejoin="round"/></svg>';
+const stars=n=>n?'★'.repeat(n)+'☆'.repeat(5-n):'kein Nebel';
+const foggyOf=n=>n===0?'nein':n<=2?'etwas':'ja';      // Kompatibilität mit Server/Export
+$('#starRow').innerHTML=[1,2,3,4,5].map(n=>`<label class="star" title="${n} – ${LEVELS[n][0]}"><input type="radio" name="level" value="${n}" aria-label="${n} von 5 Sternen: ${LEVELS[n][0]}">${STAR}</label>`).join('');
+$('#popStars').innerHTML=[1,2,3,4,5].map(n=>`<button data-lvl="${n}" aria-label="${n} von 5 Sternen: ${LEVELS[n][0]}">${STAR}</button>`).join('');
+const starEls=[...document.querySelectorAll('#starRow .star')];
+const curLevel=()=>{const c=document.querySelector('input[name=level]:checked');return c?+c.value:null};
+function paint(n,cls){starEls.forEach((e,i)=>e.classList.toggle(cls,n!=null&&i<n))}
+function setLevel(n){
+  if(n==null)return;
+  const r=document.querySelector(`input[name=level][value="${n}"]`);if(r)r.checked=true;
+  const [name,desc,op]=LEVELS[n];
+  $('#lvlName').textContent=n?`${'★'.repeat(n)} ${name}`:name;$('#lvlDesc').textContent=desc;
+  $('#sceneLbl').textContent=n?`${n} von 5 Sternen · ${name}`:name;$('#sceneVis').textContent=desc;
+  ['#f1','#f2','#f3'].forEach((id,i)=>$(id).style.opacity=op[i]);
+  $('#glowc').style.opacity=n>=4?1:0;
+  paint(n,'on');
+}
+$('#qFog').addEventListener('change',()=>setLevel(curLevel()));
+starEls.forEach((e,i)=>{e.addEventListener('mouseenter',()=>paint(i+1,'hov'));e.addEventListener('mouseleave',()=>paint(null,'hov'))});
+['#f1','#f2','#f3'].forEach(id=>$(id).style.opacity=0);$('#glowc').style.opacity=0;
+const popBtns=[...document.querySelectorAll('#popStars button')];
+popBtns.forEach((b,i)=>{b.addEventListener('mouseenter',()=>popBtns.forEach((x,k)=>x.classList.toggle('hov',k<=i)));b.addEventListener('focus',()=>popBtns.forEach((x,k)=>x.classList.toggle('hov',k<=i)))});
+$('#popStars').addEventListener('mouseleave',()=>popBtns.forEach(x=>x.classList.remove('hov')));
+
+/* Name vom letzten Mal vorbelegen */
+$('#uname').value=store.get('fc_name','');
+
+/* ===== Standort ===== */
+let gps=null;
+const qrStation=params.get('ort');
+if(qrStation&&STATIONS.some(s=>s.id===qrStation)){$('#station').value=qrStation;$('#gpsMsg').textContent='Ort vom QR-Code übernommen.';}
+$('#gpsBtn').addEventListener('click',()=>{
+  const m=$('#gpsMsg');
+  if(!navigator.geolocation){m.textContent='Dein Browser unterstützt keine Standortabfrage. Bitte Ort auswählen.';m.className='note warn';return}
+  m.textContent='Standort wird ermittelt …';m.className='note';
+  navigator.geolocation.getCurrentPosition(p=>{
+    const {latitude:lat,longitude:lon,accuracy:acc}=p.coords;
+    gps={lat:+lat.toFixed(5),lon:+lon.toFixed(5),accuracy:Math.round(acc)};
+    const near=STATIONS.map(s=>({s,d:dist(lat,lon,s.lat,s.lon)})).sort((a,b)=>a.d-b.d)[0];
+    $('#station').value='gps';
+    m.className='note ok';
+    m.textContent=near.d<3?`Gefunden (±${gps.accuracy} m), nahe ${near.s.name}.`:`Gefunden (±${gps.accuracy} m), ${near.d.toFixed(1)} km außerhalb der Konstanzer Orte.`;
+  },err=>{
+    m.className='note warn';
+    m.textContent=err.code===1?'Standortfreigabe abgelehnt. Bitte Ort auswählen.':'Standort nicht verfügbar. Bitte Ort auswählen.';
+  },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+});
+
+/* ===== Speichern ===== */
+let online=false;
+async function api(path,opt){const r=await fetch(API+path,{headers:{'Content-Type':'application/json'},...opt});if(!r.ok)throw new Error(r.status);return r.json()}
+async function loadVotes(){
+  try{const v=await api('/votes?days=7');online=true;return v}catch{online=false;return store.get('fc_votes',[])}
+}
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const fd=new FormData(e.target),st=fd.get('station');
+  if(fd.get('level')==null){toast('Bitte Nebelstärke wählen (Kein Nebel oder 1–5 Sterne).');document.getElementById('qFog').scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(!st){toast('Bitte Standort angeben (GPS oder Ort wählen).');$('#station').focus();return}
+  if(!(fd.get('name')||'').trim()){toast('Bitte einen Namen eintragen (Spitzname reicht).');$('#uname').focus();return}
+  if(st==='gps'&&!gps){toast('GPS-Standort fehlt – bitte Button antippen oder Ort wählen.');return}
+  const s=STATIONS.find(x=>x.id===st);
+  const vote={
+    id:crypto.randomUUID?.()||String(Date.now()),ts:new Date().toISOString(),
+    foggy:foggyOf(+fd.get('level')),level:+fd.get('level'),type:fd.get('type')||null,
+    where:fd.get('where'),comment:(fd.get('comment')||'').trim().slice(0,300),name:(fd.get('name')||'').trim().slice(0,40),
+    loc_mode:st==='gps'?'gps':(qrStation===st?'qr':'auswahl'),station:st,
+    lat:st==='gps'?gps.lat:s.lat,lon:st==='gps'?gps.lon:s.lon,accuracy:st==='gps'?gps.accuracy:null,
+    source:params.get('src')||(qrStation?'qr':'web')
+  };
+  let saved=false;
+  try{await api('/votes',{method:'POST',body:JSON.stringify(vote)});saved=true}catch{}
+  const local=store.get('fc_votes',[]);local.push(vote);store.set('fc_votes',local.slice(-500));
+  store.set('fc_last',today());store.set('fc_name',vote.name);
+  $('#saveMsg').textContent=saved?'Gespeichert. Danke!':'Lokal gespeichert (kein Server erreichbar).';
+  $('#saveMsg').className='note '+(saved?'ok':'warn');
+  toast('Danke für deine Beobachtung!');
+  render();document.getElementById('ergebnisse').scrollIntoView({behavior:'smooth'});
+});
+
+/* ===== Ergebnisse ===== */
+let allVotes=[];
+async function render(){
+  allVotes=await loadVotes();
+  const t=allVotes.filter(v=>new Date(v.ts).toLocaleDateString('sv-SE')===today());
+  $('#statNote').textContent=(online?'Alle Teilnehmenden':'Nur dieses Gerät (Offline-Modus)')+` · ${t.length} Beobachtung${t.length===1?'':'en'} heute`;
+  const cnt=LEVELS.map((_,i)=>t.filter(v=>v.level===i).length),max=Math.max(1,...cnt);
+  $('#bars').innerHTML=t.length?LEVELS.map(([n],i)=>`<div class="bar"><span title="${n}">${i?'★'.repeat(i):'Kein Nebel'}</span><i style="width:${Math.max(2,cnt[i]/max*100)}%"></i><span>${cnt[i]}</span></div>`).join('')
+    :'<p class="note">Heute noch keine Beobachtungen. Sei die erste Person!</p>';
+  $('#rows').innerHTML=allVotes.slice(-12).reverse().map(v=>`<tr><td class="n">${new Date(v.ts).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(stName(v.station))}</td><td class="n" title="${esc(LEVELS[v.level]?.[0]||'')}">${v.level?'★'.repeat(Math.min(v.level,5)):'–'}</td><td>${esc(Object.fromEntries(TYPES)[v.type]||'–')}</td></tr>`).join('')||'<tr><td colspan="4" class="note">Noch keine Daten.</td></tr>';
+}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const COLS=['id','ts','foggy','level','type','where','station','loc_mode','lat','lon','accuracy','source','name','comment'];
+$('#csvBtn').addEventListener('click',()=>{
+  if(online){location.href=API+'/export.csv';return}
+  const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  download(`nebel_${today()}.csv`,[COLS.join(','),...allVotes.map(v=>COLS.map(c=>q(v[c])).join(','))].join('\n'),'text/csv');
+});
+$('#jsonBtn').addEventListener('click',()=>download(`nebel_${today()}.json`,JSON.stringify(allVotes,null,2),'application/json'));
+
+/* ===== Webcams ===== */
+/* Mit Server: letztes gespeichertes Bild (+ Uhrzeit), sonst Windy-Player. Ohne Server: Liste CAMS. */
+function camCard(c){
+  const link=c.link||(c.id?`https://www.windy.com/webcams/${c.id}`:'');
+  const frame=c.player?`<iframe src="${esc(c.player)}" title="${esc(c.name)}" loading="lazy" allowfullscreen></iframe>`
+    :`<div class="empty">${esc(c.hint||'Keine Webcam hinterlegt')}</div>`;
+  return `<article class="cam"><div class="frame">${frame}</div><div class="meta"><b>${esc(c.name)}</b>${link?`<a href="${esc(link)}" target="_blank" rel="noopener">Live öffnen ↗</a>`:`<a href="https://www.windy.com/webcams?47.681,9.139,13" target="_blank" rel="noopener">Webcams suchen ↗</a>`}</div></article>`;
+}
+async function renderCams(){
+  let list;
+  try{list=(await api('/cams')).filter(c=>c.enabled)}catch{list=CAMS.map(c=>({...c,player:c.id?`https://webcams.windy.com/webcams/public/embed/player/${c.id}/day`:null}))}
+  $('#cams').innerHTML=list.map(camCard).join('')||'<p class="note">Keine Webcams aktiv.</p>';
+}
+renderCams();
+
+/* ===== QR-Code ===== */
+const base=location.origin.startsWith('http')?location.origin+location.pathname:'https://deine-domain.de/nebel/';
+$('#qrUrl').value=base;
+function makeQR(){
+  const u=new URL($('#qrUrl').value||base,location.href);const st=$('#qrStation').value;
+  u.search='';u.searchParams.set('src','qr');if(st)u.searchParams.set('ort',st);
+  const box=$('#qrbox');box.innerHTML='';
+  if(window.qrcode){const q=qrcode(0,'M');q.addData(u.toString());q.make();box.innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true});}
+  else box.textContent='QR-Bibliothek (qrcode.js) nicht gefunden';
+  $('#qrLink').textContent=u.toString();$('#qrCap').textContent=(st?stName(st)+' · ':'')+'HTWG Konstanz · FogCast';
+}
+$('#qrUrl').addEventListener('change',makeQR);$('#qrStation').addEventListener('change',makeQR);
+$('#qrPrint').addEventListener('click',()=>{try{window.print()}catch{toast('Drucken hier nicht möglich.')}});
+makeQR();
+
+/* ===== Popup beim Betreten (einmal pro Tag) ===== */
+const pop=$('#pop');
+if(store.get('fc_last','')!==today()&&store.get('fc_popup','')!==today()&&pop.showModal){
+  setTimeout(()=>pop.showModal(),600);
+}
+pop.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-lvl]');if(!b)return;
+  store.set('fc_popup',today());pop.close();
+  if(b.dataset.lvl!==''){setLevel(+b.dataset.lvl);document.getElementById('umfrage').scrollIntoView({behavior:'smooth'});toast('Danke! Noch Standort angeben, dann absenden.')}
+});
+
+render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+services:
+  survey:
+    build: backend
+    restart: always
+    container_name: fogcast-survey
+    healthcheck:
+      test: [ "CMD-SHELL", "curl --silent --fail http://localhost:8000/health-check || exit 1" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    env_file:
+      # WINDY_API_KEY, ADMIN_TOKEN – see .env.example. Optional so that a missing
+      # file never breaks the Ansible deployment of the other services.
+      - path: .env
+        required: false
+    volumes:
+      - survey-data:/home/app/data
+    networks:
+      - proxy-net
+
+volumes:
+  survey-data:
+
+networks:
+  proxy-net:
+    external: true
