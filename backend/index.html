@@ -173,8 +173,13 @@ footer{font-size:14px;color:var(--mute)}
         <div class="chips" id="qType"></div>
       </fieldset>
 
+      <fieldset id="qMoodSet">
+        <legend>3. Wie beeinflusst der Nebel gerade deine Stimmung?<small>Freiwillig.</small></legend>
+        <div class="chips" id="qMood"></div>
+      </fieldset>
+
       <fieldset>
-        <legend>3. Wo bist du?<small>Standort per GPS oder Ort auswählen.</small></legend>
+        <legend>4. Wo bist du?<small>Standort per GPS oder Ort auswählen.</small></legend>
         <div class="loc">
           <div class="locrow"><button type="button" class="dark" id="gpsBtn">Aktuellen Standort verwenden</button><span class="note" id="gpsMsg"></span></div>
           <label for="station" class="note">oder Ort auswählen</label>
@@ -187,12 +192,12 @@ footer{font-size:14px;color:var(--mute)}
       </fieldset>
 
       <fieldset>
-        <legend><label for="uname">4. Dein Name</label><small>Echter Name oder Fantasiename, z. B. „Nebelkrähe“. Wird nicht öffentlich angezeigt.</small></legend>
+        <legend><label for="uname">5. Dein Name</label><small>Echter Name oder Fantasiename, z. B. „Nebelkrähe“. Wird nicht öffentlich angezeigt.</small></legend>
         <input type="text" id="uname" name="name" maxlength="40" autocomplete="nickname" placeholder="Name oder Spitzname" required>
       </fieldset>
 
       <fieldset>
-        <legend><label for="comment">5. Anmerkung (optional)</label></legend>
+        <legend><label for="comment">6. Anmerkung (optional)</label></legend>
         <textarea id="comment" name="comment" rows="2" maxlength="300" placeholder="z. B. „Seerhein komplett weg, Münster nicht sichtbar“"></textarea>
       </fieldset>
 
@@ -273,6 +278,7 @@ const LEVELS = [   // [Name, Beschreibung, Deckkraft der 3 Nebelschichten in der
   ['Dichter Nebel','Nur noch wenige hundert Meter, Laternen leuchten',[1,1,.45]],
   ['Sehr dichter Nebel','Kaum etwas zu sehen, unter ca. 50 m',[1,1,.8]]
 ];
+const MOODS = [['-2','deutlich schlechter'],['-1','etwas schlechter'],['0','gar nicht'],['1','etwas besser'],['2','deutlich besser']];
 const TYPES = [['boden','Nebel am Boden'],['hoch','Hochnebel (grau, Sicht gut)'],['schwaden','Nebelschwaden'],['see','Nebel nur über dem See'],['unsicher','weiß nicht']];
 
 /* ===== Helfer ===== */
@@ -287,7 +293,7 @@ function dist(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);const
 
 /* ===== Formular aufbauen ===== */
 const chips=(el,name,arr)=>el.innerHTML=arr.map(([v,l])=>`<label><input type="radio" name="${name}" value="${v}"><span>${l}</span></label>`).join('');
-chips($('#qType'),'type',TYPES);
+chips($('#qType'),'type',TYPES);chips($('#qMood'),'mood',MOODS);
 const opts=STATIONS.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
 $('#station').innerHTML=`<option value="">– Ort wählen –</option>`+opts+`<option value="gps">Mein GPS-Standort</option>`;
 $('#qrStation').innerHTML=`<option value="">Ohne festen Ort</option>`+opts;
@@ -310,6 +316,9 @@ function setLevel(n){
   ['#f1','#f2','#f3'].forEach((id,i)=>$(id).style.opacity=op[i]);
   $('#glowc').style.opacity=n>=4?1:0;
   paint(n,'on');
+  /* Stimmungsfrage nur bei Nebel; bei „Kein Nebel“ ausblenden und Antwort zurücksetzen */
+  $('#qMoodSet').hidden=n===0;
+  if(n===0)document.querySelectorAll('input[name=mood]').forEach(i=>i.checked=false);
 }
 $('#qFog').addEventListener('change',()=>setLevel(curLevel()));
 starEls.forEach((e,i)=>{e.addEventListener('mouseenter',()=>paint(i+1,'hov'));e.addEventListener('mouseleave',()=>paint(null,'hov'))});
@@ -358,7 +367,7 @@ $('#f').addEventListener('submit',async e=>{
   const s=STATIONS.find(x=>x.id===st);
   const vote={
     id:crypto.randomUUID?.()||String(Date.now()),ts:new Date().toISOString(),
-    foggy:foggyOf(+fd.get('level')),level:+fd.get('level'),type:fd.get('type')||null,
+    foggy:foggyOf(+fd.get('level')),level:+fd.get('level'),type:fd.get('type')||null,mood:fd.get('mood')==null?null:+fd.get('mood'),
     where:fd.get('where'),comment:(fd.get('comment')||'').trim().slice(0,300),name:(fd.get('name')||'').trim().slice(0,40),
     loc_mode:st==='gps'?'gps':(qrStation===st?'qr':'auswahl'),station:st,
     lat:st==='gps'?gps.lat:s.lat,lon:st==='gps'?gps.lon:s.lon,accuracy:st==='gps'?gps.accuracy:null,
@@ -386,7 +395,7 @@ async function render(){
   $('#rows').innerHTML=allVotes.slice(-12).reverse().map(v=>`<tr><td class="n">${new Date(v.ts).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(stName(v.station))}</td><td class="n" title="${esc(LEVELS[v.level]?.[0]||'')}">${v.level?'★'.repeat(Math.min(v.level,5)):'–'}</td><td>${esc(Object.fromEntries(TYPES)[v.type]||'–')}</td></tr>`).join('')||'<tr><td colspan="4" class="note">Noch keine Daten.</td></tr>';
 }
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-const COLS=['id','ts','foggy','level','type','where','station','loc_mode','lat','lon','accuracy','source','name','comment'];
+const COLS=['id','ts','foggy','level','type','mood','where','station','loc_mode','lat','lon','accuracy','source','name','comment'];
 $('#csvBtn').addEventListener('click',()=>{
   if(online){location.href=API+'/export.csv';return}
   const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;

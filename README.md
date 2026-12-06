@@ -14,7 +14,7 @@ Part of [FogCast](https://github.com/FogCast-Konstanz/FogCast). Deployed with th
 ## What it does
 
 - **Pop-up** on the first visit of the day: "How foggy is it right now?" (no fog / 1–5 stars).
-- **Form**: fog rating, kind of fog, location (browser GPS or a list of places in Konstanz), name (nickname is fine), comment.
+- **Form**: fog rating, kind of fog, effect on mood (optional, -2…+2), location (browser GPS or a list of places in Konstanz), name (nickname is fine), comment.
 - **QR codes** per location for posters: the location is pre-filled when scanned (`?ort=htwg&src=qr`).
 - **Webcam analysis** (`webcam.py`): per configured image region (`fern` = far, `nah` = near) mean brightness, contrast, Sobel edge strength, dark channel, saturation, plus `edge_ratio = edges(fern)/edges(nah)` as a visibility indicator. Sun elevation is stored to filter night images. **Images are not stored**, only the numbers.
 - **Admin page** (`/umfrage/admin`, needs `ADMIN_TOKEN`): draw regions on the live image, see the metrics and a 48 h chart, download CSV.
