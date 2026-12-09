@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FogCast – Nebel-Umfrage</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="static/fonts.css" rel="stylesheet">
 <style>
 /* VOICE: ruhig, wissenschaftlich-freundlich, kurz – eine Frage pro Schritt
    IDEA: eine Sichtweiten-Tafel wie am Flugplatz, die sich mit dem Nebel füllt
@@ -69,11 +68,11 @@ select,textarea,input[type=url],input[type=text]{font:16px Inter;width:100%;padd
 .loc{display:grid;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px}
 .locrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .note{font-size:14px;color:var(--mute);margin:0}
-.ok{color:light-dark(#0b6b3a,#6fdc9c)}.warn{color:light-dark(#9a4a00,#ffb26b)}
+.consent{display:flex;gap:12px;align-items:flex-start;font-size:15px;cursor:pointer}.consent input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--lake)}.consent a{color:inherit}.ok{color:light-dark(#0b6b3a,#6fdc9c)}.warn{color:light-dark(#9a4a00,#ffb26b)}
 .alt{background:var(--lake2)}
 .cams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
 .cam{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.cam .frame{aspect-ratio:16/10;background:#0c2530;position:relative}
+.cam .frame{aspect-ratio:16/10;background:#0c2530;position:relative}.camgate{display:flex;gap:14px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:18px}.camgate a{color:inherit}
 .cam iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .cam .empty{position:absolute;inset:0;display:grid;place-items:center;color:#9fbac4;padding:16px;text-align:center;font-size:14px}
 .cam .meta{padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
@@ -100,7 +99,7 @@ dialog::backdrop{background:rgba(8,22,29,.62);backdrop-filter:blur(3px)}
 .skip{background:none;border:0;color:var(--mute);text-align:center!important;font-weight:500}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--lake);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9;max-width:calc(100vw - 32px)}
 .toast.show{opacity:1}
-footer{font-size:14px;color:var(--mute)}.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}footer a,.dlg-legal a{color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:10px 0}.dlg-legal{text-align:center;font-size:13px;color:var(--mute);margin:-6px 0 -10px}
+footer{font-size:14px;color:var(--mute)}.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.legal{display:flex;gap:18px}footer a,.dlg-legal a{color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:10px 0}.dlg-legal{text-align:center;font-size:13px;color:var(--mute);margin:-6px 0 -10px}
 @media(max-width:600px){.qr{grid-template-columns:1fr}.poster{margin:0 auto}.bar{grid-template-columns:6em minmax(0,1fr) 2.5em}}
 @media print{body *{visibility:hidden}.poster,.poster *{visibility:visible}.poster{position:fixed;inset:0;margin:auto;width:12cm;height:fit-content;border:0}#qrbox{width:9cm;height:9cm}}
 </style>
@@ -114,7 +113,7 @@ footer{font-size:14px;color:var(--mute)}.foot{display:flex;justify-content:space
     <div class="pscale"><span>leichter Dunst</span><span>sehr dichter Nebel</span></div>
     <button data-lvl="0">Kein Nebel, klare Sicht</button>
     <button class="skip" data-lvl="">Jetzt nicht</button>
-    <p class="dlg-legal"><a href="https://fogcast.in.htwg-konstanz.de/impressum" target="_blank" rel="noopener">Impressum</a></p>
+    <p class="dlg-legal"><a href="https://fogcast.in.htwg-konstanz.de/impressum" target="_blank" rel="noopener">Impressum</a> · <a href="datenschutz" target="_blank" rel="noopener">Datenschutz</a></p>
   </div>
 </dialog>
 
@@ -158,7 +157,7 @@ footer{font-size:14px;color:var(--mute)}.foot{display:flex;justify-content:space
 <section class="band" id="umfrage">
   <div class="narrow">
     <h2>Deine Beobachtung</h2>
-    <p class="note" style="margin-bottom:22px">Gespeichert werden Zeitpunkt, Ort, deine Antworten und dein Name. Ein Spitzname reicht völlig.</p>
+    <p class="note" style="margin-bottom:22px">Gespeichert werden Zeitpunkt, Ort, deine Antworten und dein Name. Ein Spitzname reicht völlig. Details in der <a href="datenschutz" target="_blank" rel="noopener" style="color:inherit">Datenschutzerklärung</a>.</p>
     <form id="f">
       <fieldset>
         <legend>1. Wie neblig ist es gerade?<small>1 Stern = leichter Dunst, 5 Sterne = sehr dichter Nebel. Dein Gefühl zählt, nicht die „richtige“ Antwort.</small></legend>
@@ -202,6 +201,9 @@ footer{font-size:14px;color:var(--mute)}.foot{display:flex;justify-content:space
         <textarea id="comment" name="comment" rows="2" maxlength="300" placeholder="z. B. „Seerhein komplett weg, Münster nicht sichtbar“"></textarea>
       </fieldset>
 
+      <label class="consent"><input type="checkbox" id="consent" name="consent" required>
+        <span>Ich habe die <a href="datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen und willige ein, dass meine Angaben für das Forschungsprojekt FogCast verarbeitet werden. Die Einwilligung kann ich jederzeit widerrufen.</span></label>
+
       <div class="locrow"><button class="pri" type="submit">Beobachtung absenden</button><span class="note" id="saveMsg"></span></div>
     </form>
   </div>
@@ -210,7 +212,11 @@ footer{font-size:14px;color:var(--mute)}.foot{display:flex;justify-content:space
 <section class="band alt" id="webcams">
   <div class="wrap">
     <h2>Live-Webcams Konstanz</h2>
-    <p class="note" style="margin-bottom:18px">Zum Vergleichen: Wie sieht es an anderen Stellen der Stadt aus? Live-Bilder von Windy.</p>
+    <p class="note" style="margin-bottom:12px">Zum Vergleichen: Wie sieht es an anderen Stellen der Stadt aus?</p>
+    <div class="camgate" id="camGate">
+      <p class="note" style="margin:0">Die Live-Bilder kommen von <b>windy.com</b>. Erst wenn du sie lädst, wird eine Verbindung zu Windy aufgebaut und deine IP-Adresse dorthin übertragen. <a href="datenschutz#webcams">Mehr dazu</a></p>
+      <button type="button" class="dark" id="camLoad">Webcams laden</button>
+    </div>
     <div class="cams" id="cams"></div>
   </div>
 </section>
@@ -248,7 +254,7 @@ footer{font-size:14px;color:var(--mute)}.foot{display:flex;justify-content:space
 </section>
 </main>
 
-<footer class="band"><div class="wrap foot"><span>FogCast · Nebel-Umfrage · HTWG Konstanz</span><a href="https://fogcast.in.htwg-konstanz.de/impressum" target="_blank" rel="noopener">Impressum</a></div></footer>
+<footer class="band"><div class="wrap foot"><span>FogCast · Nebel-Umfrage · HTWG Konstanz</span><span class="legal"><a href="https://fogcast.in.htwg-konstanz.de/impressum" target="_blank" rel="noopener">Impressum</a> <a href="datenschutz" target="_blank" rel="noopener">Datenschutz</a></span></div></footer>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="qrcode.js"></script>
@@ -363,6 +369,7 @@ $('#f').addEventListener('submit',async e=>{
   const fd=new FormData(e.target),st=fd.get('station');
   if(fd.get('level')==null){toast('Bitte Nebelstärke wählen (Kein Nebel oder 1–5 Sterne).');document.getElementById('qFog').scrollIntoView({behavior:'smooth',block:'center'});return}
   if(!st){toast('Bitte Standort angeben (GPS oder Ort wählen).');$('#station').focus();return}
+  if(!$('#consent').checked){toast('Bitte der Datenschutzerklärung zustimmen.');$('#consent').focus();return}
   if(!(fd.get('name')||'').trim()){toast('Bitte einen Namen eintragen (Spitzname reicht).');$('#uname').focus();return}
   if(st==='gps'&&!gps){toast('GPS-Standort fehlt – bitte Button antippen oder Ort wählen.');return}
   const s=STATIONS.find(x=>x.id===st);
@@ -372,11 +379,12 @@ $('#f').addEventListener('submit',async e=>{
     where:fd.get('where'),comment:(fd.get('comment')||'').trim().slice(0,300),name:(fd.get('name')||'').trim().slice(0,40),
     loc_mode:st==='gps'?'gps':(qrStation===st?'qr':'auswahl'),station:st,
     lat:st==='gps'?gps.lat:s.lat,lon:st==='gps'?gps.lon:s.lon,accuracy:st==='gps'?gps.accuracy:null,
-    source:params.get('src')||(qrStation?'qr':'web')
+    source:params.get('src')||(qrStation?'qr':'web'),consent:true
   };
   let saved=false;
   try{await api('/votes',{method:'POST',body:JSON.stringify(vote)});saved=true}catch{}
-  const local=store.get('fc_votes',[]);local.push(vote);store.set('fc_votes',local.slice(-500));
+  /* Kopie im Browser nur, wenn der Server nicht erreichbar war (Datensparsamkeit) */
+  if(!saved){const local=store.get('fc_votes',[]);local.push(vote);store.set('fc_votes',local.slice(-500));}
   store.set('fc_last',today());store.set('fc_name',vote.name);
   $('#saveMsg').textContent=saved?'Gespeichert. Danke!':'Lokal gespeichert (kein Server erreichbar).';
   $('#saveMsg').className='note '+(saved?'ok':'warn');
@@ -408,15 +416,20 @@ $('#jsonBtn').addEventListener('click',()=>download(`nebel_${today()}.json`,JSON
 /* Mit Server: letztes gespeichertes Bild (+ Uhrzeit), sonst Windy-Player. Ohne Server: Liste CAMS. */
 function camCard(c){
   const link=c.link||(c.id?`https://www.windy.com/webcams/${c.id}`:'');
-  const frame=c.player?`<iframe src="${esc(c.player)}" title="${esc(c.name)}" loading="lazy" allowfullscreen></iframe>`
+  /* Zwei-Klick-Lösung: Windy-Player erst nach „Webcams laden“ einbinden (sonst geht die IP-Adresse an Windy) */
+  const frame=c.player&&camsAllowed?`<iframe src="${esc(c.player)}" title="${esc(c.name)}" loading="lazy" allowfullscreen></iframe>`
+    :c.player?`<div class="empty">Live-Bild nach Klick auf „Webcams laden“</div>`
     :`<div class="empty">${esc(c.hint||'Keine Webcam hinterlegt')}</div>`;
   return `<article class="cam"><div class="frame">${frame}</div><div class="meta"><b>${esc(c.name)}</b>${link?`<a href="${esc(link)}" target="_blank" rel="noopener">Live öffnen ↗</a>`:`<a href="https://www.windy.com/webcams?47.681,9.139,13" target="_blank" rel="noopener">Webcams suchen ↗</a>`}</div></article>`;
 }
+let camsAllowed=false,camList=[];
 async function renderCams(){
   let list;
   try{list=(await api('/cams')).filter(c=>c.enabled)}catch{list=CAMS.map(c=>({...c,player:c.id?`https://webcams.windy.com/webcams/public/embed/player/${c.id}/day`:null}))}
+  camList=list;
   $('#cams').innerHTML=list.map(camCard).join('')||'<p class="note">Keine Webcams aktiv.</p>';
 }
+$('#camLoad').addEventListener('click',()=>{camsAllowed=true;$('#camGate').remove();$('#cams').innerHTML=camList.map(camCard).join('')});
 renderCams();
 
 /* ===== QR-Code ===== */

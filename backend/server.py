@@ -51,10 +51,11 @@ WINDY_KEY = os.environ.get("WINDY_API_KEY", "").strip()
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "").strip()
 INTERVAL = int(os.environ.get("SNAPSHOT_INTERVAL", "10"))
 NIGHT = os.environ.get("SNAPSHOT_NIGHT", "0") == "1"
-FRESH_S = 300            # Bild jünger als 5 min wird für eine Stimme wiederverwendet
+FRESH_S = 300  # Bild jünger als 5 min wird für eine Stimme wiederverwendet
+CONSENT_VERSION = "datenschutz-2026-12"   # Stand der Datenschutzerklärung, der zugestimmt wurde
 
 VOTE_COLS = ["id", "ts", "foggy", "level", "visibility", "type", "where", "station",
-             "loc_mode", "lat", "lon", "accuracy", "source", "name", "mood", "comment"]
+             "loc_mode", "lat", "lon", "accuracy", "source", "name", "mood", "comment", "consent"]
 ALLOWED = {"foggy": {"ja", "etwas", "nein"}, "where": {"draussen", "fenster"},
            "loc_mode": {"gps", "qr", "auswahl"}}
 METRIC_COLS = ["mean", "contrast_fern", "edges_fern", "edges_nah", "dark_fern",
@@ -117,7 +118,7 @@ with db() as con:
         id TEXT PRIMARY KEY, ts TEXT NOT NULL, received TEXT NOT NULL,
         foggy TEXT, level INTEGER, visibility TEXT, type TEXT, "where" TEXT,
         station TEXT, loc_mode TEXT, lat REAL, lon REAL, accuracy INTEGER,
-        source TEXT, name TEXT, mood INTEGER, comment TEXT);
+        source TEXT, name TEXT, mood INTEGER, comment TEXT, consent TEXT);
     CREATE TABLE IF NOT EXISTS snapshots (
         id INTEGER PRIMARY KEY AUTOINCREMENT, cam_id TEXT NOT NULL,
         fetched TEXT NOT NULL, taken TEXT, sha1 TEXT, path TEXT, sun_elev REAL,
@@ -128,7 +129,7 @@ with db() as con:
         PRIMARY KEY (vote_id, cam_id));
     """)
     _cols = [r[1] for r in con.execute("PRAGMA table_info(votes)")]
-    for _c, _t in (("name", "TEXT"), ("mood", "INTEGER")):       # ältere Datenbank nachrüsten
+    for _c, _t in (("name", "TEXT"), ("mood", "INTEGER"), ("consent", "TEXT")):       # ältere Datenbank nachrüsten
         if _c not in _cols:
             con.execute(f"ALTER TABLE votes ADD COLUMN {_c} {_t}")
 
@@ -214,6 +215,11 @@ def health():
     return "success"
 
 
+@app.get("/datenschutz")
+def datenschutz():
+    return send_from_directory(BASE, "datenschutz.html")
+
+
 @app.get("/admin")
 def admin():
     return send_from_directory(BASE, "admin.html")
@@ -256,10 +262,11 @@ def add_vote():
         # Stimmung: -2 (deutlich schlechter) … +2 (deutlich besser), freiwillig
         mood = None if v.get("mood") in (None, "") else int(v["mood"])
         assert mood is None or -2 <= mood <= 2
+        assert v.get("consent") is True             # Einwilligung laut Datenschutzerklärung
     except Exception:
         return jsonify(error="ungültige Daten"), 400
     row = {c: v.get(c) for c in VOTE_COLS}
-    row.update(level=level, lat=lat, lon=lon, mood=mood if level > 0 else None, comment=str(v.get("comment") or "")[:300],
+    row.update(consent=CONSENT_VERSION, level=level, lat=lat, lon=lon, mood=mood if level > 0 else None, comment=str(v.get("comment") or "")[:300],
                name=" ".join(str(v.get("name") or "").split())[:40])
     if not row["name"]:
         return jsonify(error="Name fehlt"), 400
