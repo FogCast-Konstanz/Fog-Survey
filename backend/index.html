@@ -94,13 +94,13 @@ td.n{text-align:right;white-space:nowrap}
 dialog{border:0;border-radius:18px;padding:0;max-width:min(440px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(8,22,29,.62);backdrop-filter:blur(3px)}
 .dlg-top{background:var(--lake);color:#fff;padding:22px 22px 18px}
-.dlg-top p{margin:0;color:#bcd0d8;font-size:14px}
+.dlg-top:focus{outline:none}.dlg-top p{margin:0;color:#bcd0d8;font-size:14px}
 .dlg-body{padding:18px 22px 22px;display:grid;gap:10px}
 .dlg-body>button{width:100%;font-size:17px}
 .skip{background:none;border:0;color:var(--mute);text-align:center!important;font-weight:500}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--lake);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9;max-width:calc(100vw - 32px)}
 .toast.show{opacity:1}
-footer{font-size:14px;color:var(--mute)}
+footer{font-size:14px;color:var(--mute)}.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}footer a,.dlg-legal a{color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:10px 0}.dlg-legal{text-align:center;font-size:13px;color:var(--mute);margin:-6px 0 -10px}
 @media(max-width:600px){.qr{grid-template-columns:1fr}.poster{margin:0 auto}.bar{grid-template-columns:6em minmax(0,1fr) 2.5em}}
 @media print{body *{visibility:hidden}.poster,.poster *{visibility:visible}.poster{position:fixed;inset:0;margin:auto;width:12cm;height:fit-content;border:0}#qrbox{width:9cm;height:9cm}}
 </style>
@@ -108,12 +108,13 @@ footer{font-size:14px;color:var(--mute)}
 <body>
 
 <dialog id="pop" aria-labelledby="popTitle">
-  <div class="dlg-top"><h2 id="popTitle">Wie neblig ist es gerade?</h2><p>Kurze Frage für das Nebel-Forschungsprojekt der HTWG Konstanz. Dauert 20 Sekunden.</p></div>
+  <div class="dlg-top" tabindex="-1" autofocus><h2 id="popTitle">Wie neblig ist es gerade?</h2><p>Kurze Frage für das Nebel-Forschungsprojekt der HTWG Konstanz. Dauert 20 Sekunden.</p></div>
   <div class="dlg-body">
     <div class="pstars" id="popStars"></div>
     <div class="pscale"><span>leichter Dunst</span><span>sehr dichter Nebel</span></div>
     <button data-lvl="0">Kein Nebel, klare Sicht</button>
     <button class="skip" data-lvl="">Jetzt nicht</button>
+    <p class="dlg-legal"><a href="https://fogcast.in.htwg-konstanz.de/impressum" target="_blank" rel="noopener">Impressum</a></p>
   </div>
 </dialog>
 
@@ -247,7 +248,7 @@ footer{font-size:14px;color:var(--mute)}
 </section>
 </main>
 
-<footer class="band"><div class="wrap">FogCast · Prototyp der Nebel-Umfrage · HTWG Konstanz</div></footer>
+<footer class="band"><div class="wrap foot"><span>FogCast · Nebel-Umfrage · HTWG Konstanz</span><a href="https://fogcast.in.htwg-konstanz.de/impressum" target="_blank" rel="noopener">Impressum</a></div></footer>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="qrcode.js"></script>
