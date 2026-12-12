@@ -51,10 +51,11 @@ WINDY_KEY = os.environ.get("WINDY_API_KEY", "").strip()
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "").strip()
 INTERVAL = int(os.environ.get("SNAPSHOT_INTERVAL", "10"))
 NIGHT = os.environ.get("SNAPSHOT_NIGHT", "0") == "1"
-FRESH_S = 300            # Bild jünger als 5 min wird für eine Stimme wiederverwendet
+FRESH_S = 300  # Bild jünger als 5 min wird für eine Stimme wiederverwendet
+CONSENT_VERSION = "datenschutz-2026-12"   # Stand der Datenschutzerklärung, der zugestimmt wurde
 
 VOTE_COLS = ["id", "ts", "foggy", "level", "visibility", "type", "where", "station",
-             "loc_mode", "lat", "lon", "accuracy", "source", "name", "mood", "comment"]
+             "loc_mode", "lat", "lon", "accuracy", "source", "name", "mood", "comment", "consent"]
 ALLOWED = {"foggy": {"ja", "etwas", "nein"}, "where": {"draussen", "fenster"},
            "loc_mode": {"gps", "qr", "auswahl"}}
 METRIC_COLS = ["mean", "contrast_fern", "edges_fern", "edges_nah", "dark_fern",
@@ -117,7 +118,7 @@ with db() as con:
         id TEXT PRIMARY KEY, ts TEXT NOT NULL, received TEXT NOT NULL,
         foggy TEXT, level INTEGER, visibility TEXT, type TEXT, "where" TEXT,
         station TEXT, loc_mode TEXT, lat REAL, lon REAL, accuracy INTEGER,
-        source TEXT, name TEXT, mood INTEGER, comment TEXT);
+        source TEXT, name TEXT, mood INTEGER, comment TEXT, consent TEXT);
     CREATE TABLE IF NOT EXISTS snapshots (
         id INTEGER PRIMARY KEY AUTOINCREMENT, cam_id TEXT NOT NULL,
         fetched TEXT NOT NULL, taken TEXT, sha1 TEXT, path TEXT, sun_elev REAL,
@@ -128,7 +129,7 @@ with db() as con:
         PRIMARY KEY (vote_id, cam_id));
     """)
     _cols = [r[1] for r in con.execute("PRAGMA table_info(votes)")]
-    for _c, _t in (("name", "TEXT"), ("mood", "INTEGER")):       # ältere Datenbank nachrüsten
+    for _c, _t in (("name", "TEXT"), ("mood", "INTEGER"), ("consent", "TEXT")):       # ältere Datenbank nachrüsten
         if _c not in _cols:
             con.execute(f"ALTER TABLE votes ADD COLUMN {_c} {_t}")
 
@@ -195,6 +196,33 @@ def link_vote(vote_id: str, received: datetime):
                         (vote_id, r["snapshot"], cam_id, int((ref - received).total_seconds())))
 
 
+RETENTION_DAYS = 365   # laut Datenschutzerklärung: Name, Kommentar, genaue Koordinaten nach 1 Jahr weg
+
+
+def anonymize_old() -> int:
+    """Einträge älter als RETENTION_DAYS anonymisieren: Name und Kommentar löschen,
+    Koordinaten auf ca. 1 km runden, GPS-Genauigkeit löschen. Rest bleibt für die Forschung."""
+    cutoff = (now_utc() - timedelta(days=RETENTION_DAYS)).isoformat()
+    with _lock, db() as con:
+        cur = con.execute(
+            "UPDATE votes SET name = NULL, comment = NULL, accuracy = NULL, "
+            "lat = ROUND(lat, 2), lon = ROUND(lon, 2) "
+            "WHERE received < ? AND (name IS NOT NULL OR comment IS NOT NULL OR accuracy IS NOT NULL "
+            "OR lat != ROUND(lat, 2) OR lon != ROUND(lon, 2))", (cutoff,))
+        return cur.rowcount
+
+
+def retention_loop():
+    while True:
+        try:
+            n = anonymize_old()
+            if n:
+                print(f"Datenschutz: {n} Einträge älter als {RETENTION_DAYS} Tage anonymisiert")
+        except Exception as e:
+            print("Anonymisierung fehlgeschlagen:", e)
+        time.sleep(6 * 3600)
+
+
 def scheduler():
     while INTERVAL > 0:
         if NIGHT or webcam.sun_elevation(now_utc()) > -6:
@@ -212,6 +240,11 @@ def index():
 @app.get("/health-check")
 def health():
     return "success"
+
+
+@app.get("/datenschutz")
+def datenschutz():
+    return send_from_directory(BASE, "datenschutz.html")
 
 
 @app.get("/admin")
@@ -256,10 +289,11 @@ def add_vote():
         # Stimmung: -2 (deutlich schlechter) … +2 (deutlich besser), freiwillig
         mood = None if v.get("mood") in (None, "") else int(v["mood"])
         assert mood is None or -2 <= mood <= 2
+        assert v.get("consent") is True             # Einwilligung laut Datenschutzerklärung
     except Exception:
         return jsonify(error="ungültige Daten"), 400
     row = {c: v.get(c) for c in VOTE_COLS}
-    row.update(level=level, lat=lat, lon=lon, mood=mood if level > 0 else None, comment=str(v.get("comment") or "")[:300],
+    row.update(consent=CONSENT_VERSION, level=level, lat=lat, lon=lon, mood=mood if level > 0 else None, comment=str(v.get("comment") or "")[:300],
                name=" ".join(str(v.get("name") or "").split())[:40])
     if not row["name"]:
         return jsonify(error="Name fehlt"), 400
@@ -405,6 +439,7 @@ if not WINDY_KEY:
 if not ADMIN_TOKEN:
     print("WARNUNG: ADMIN_TOKEN nicht gesetzt – Admin-Funktionen nur bei direktem lokalem Zugriff.")
 threading.Thread(target=scheduler, daemon=True).start()
+threading.Thread(target=retention_loop, daemon=True).start()
 
 if __name__ == "__main__":
     # use_reloader=False, sonst startet der Scheduler doppelt
