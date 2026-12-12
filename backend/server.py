@@ -196,6 +196,33 @@ def link_vote(vote_id: str, received: datetime):
                         (vote_id, r["snapshot"], cam_id, int((ref - received).total_seconds())))
 
 
+RETENTION_DAYS = 365   # laut Datenschutzerklärung: Name, Kommentar, genaue Koordinaten nach 1 Jahr weg
+
+
+def anonymize_old() -> int:
+    """Einträge älter als RETENTION_DAYS anonymisieren: Name und Kommentar löschen,
+    Koordinaten auf ca. 1 km runden, GPS-Genauigkeit löschen. Rest bleibt für die Forschung."""
+    cutoff = (now_utc() - timedelta(days=RETENTION_DAYS)).isoformat()
+    with _lock, db() as con:
+        cur = con.execute(
+            "UPDATE votes SET name = NULL, comment = NULL, accuracy = NULL, "
+            "lat = ROUND(lat, 2), lon = ROUND(lon, 2) "
+            "WHERE received < ? AND (name IS NOT NULL OR comment IS NOT NULL OR accuracy IS NOT NULL "
+            "OR lat != ROUND(lat, 2) OR lon != ROUND(lon, 2))", (cutoff,))
+        return cur.rowcount
+
+
+def retention_loop():
+    while True:
+        try:
+            n = anonymize_old()
+            if n:
+                print(f"Datenschutz: {n} Einträge älter als {RETENTION_DAYS} Tage anonymisiert")
+        except Exception as e:
+            print("Anonymisierung fehlgeschlagen:", e)
+        time.sleep(6 * 3600)
+
+
 def scheduler():
     while INTERVAL > 0:
         if NIGHT or webcam.sun_elevation(now_utc()) > -6:
@@ -412,6 +439,7 @@ if not WINDY_KEY:
 if not ADMIN_TOKEN:
     print("WARNUNG: ADMIN_TOKEN nicht gesetzt – Admin-Funktionen nur bei direktem lokalem Zugriff.")
 threading.Thread(target=scheduler, daemon=True).start()
+threading.Thread(target=retention_loop, daemon=True).start()
 
 if __name__ == "__main__":
     # use_reloader=False, sonst startet der Scheduler doppelt
