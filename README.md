@@ -68,7 +68,7 @@ docker compose up --build
 - gunicorn runs with **one worker** (`-w 1 --threads 8`): the webcam scheduler is a thread in the app process; more workers would run it several times.
 - All URLs in the pages are relative, so the app works under the sub-path `/umfrage/` (the absolute `/api/` belongs to the Data-Interface).
 - Changing the image regions only affects new analyses (images are not stored). Fix the regions before the survey starts; the regions used for each value are stored in `metrics.rois_def`.
-- Personal data (name, GPS location, time) is collected. Privacy policy: `backend/datenschutz.html` (served at `/umfrage/datenschutz`). It still contains **yellow placeholders** (contact e-mail, log retention) and shows a "draft" banner until they are filled in. Have it checked by the HTWG data protection officer (dsb@htwg-konstanz.de) before going public.
+- Personal data (name, GPS location, time) is collected. Privacy policy: `backend/datenschutz.html` (served at `/umfrage/datenschutz`). The log section assumes the Infrastructure change "log-privacy" (shortened IPs, 3 × 10 MB log limit) is deployed. Have it checked by the HTWG data protection officer (dsb@htwg-konstanz.de) before going public.
 - Retention: a background thread anonymises votes older than 365 days (name, comment, GPS accuracy removed, coordinates rounded to ~1 km), as stated in the privacy policy (`RETENTION_DAYS` in `server.py`). Backups must follow the same rule.
 - Votes require consent (checkbox); the server stores the accepted version in `votes.consent` (`CONSENT_VERSION` in `server.py`, bump it when the privacy policy changes).
 - No third-party requests on page load: fonts are self-hosted (`backend/static/fonts`, SIL OFL), Windy players load only after a click.
