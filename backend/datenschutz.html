@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datenschutz – FogCast Nebel-Umfrage</title>
+<link href="static/fonts.css" rel="stylesheet">
+<style>
+/* VOICE: sachlich, gut lesbar, Rechtstext
+   IDEA: ruhiges Dokument im Stil der Umfrage
+   PICTURE: keins – Text und eine Tabelle
+   COLOUR and TYPE: Seetiefe-Kopf, Archivo + Inter
+   LAYOUT: eine Lesespalte, Inhaltsverzeichnis oben */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1419);--ink:light-dark(#0f1c24,#e7eef1);--mute:light-dark(#53636c,#9fb0b8);--lake:#12303d;--line:light-dark(#d5dee2,#22404c);--card:light-dark(#f6f9fa,#10212a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--lake);color:#eef4f6;padding:clamp(24px,4vw,48px) max(5vw,16px)}
+header a{color:#bcd0d8}
+main{max-width:760px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px)}
+h1,h2{font-family:Archivo,Inter,sans-serif;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,42px);margin:.3em 0 .2em}h2{font-size:21px;margin:2em 0 .5em}
+p,li{max-width:70ch}a{color:inherit;text-underline-offset:3px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;padding:0;list-style:none;margin:20px 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px}
+.box p{margin:0}
+mark.todo{background:#ffe07a;color:#1a1300;padding:1px 4px;border-radius:4px}
+#draft{display:none;background:#ffe07a;color:#1a1300;padding:12px max(5vw,16px);font-weight:600}
+footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line);margin-top:40px;padding-top:16px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}}
+</style>
+</head>
+<body>
+<div id="draft" role="alert">Entwurf: Diese Datenschutzerklärung enthält noch gelb markierte Platzhalter und ist nicht fertig.</div>
+<header>
+  <a href="./">← Zur Nebel-Umfrage</a>
+  <h1>Datenschutzerklärung</h1>
+  <div>für die Nebel-Umfrage des Projekts FogCast · Stand: Dezember 2026</div>
+</header>
+<main>
+  <ul class="toc">
+    <li><a href="#verantwortlich">Verantwortlich</a></li><li><a href="#zweck">Zweck</a></li><li><a href="#daten">Welche Daten</a></li>
+    <li><a href="#rechtsgrundlage">Rechtsgrundlage</a></li><li><a href="#server">Server-Protokolle</a></li><li><a href="#browser">Speicher im Browser</a></li>
+    <li><a href="#webcams">Webcams</a></li><li><a href="#empfaenger">Empfänger</a></li><li><a href="#dauer">Speicherdauer</a></li><li><a href="#rechte">Deine Rechte</a></li>
+  </ul>
+
+  <h2 id="verantwortlich">1. Verantwortliche Stelle</h2>
+  <p>HTWG Hochschule Konstanz – Technik, Wirtschaft und Gestaltung<br>
+  vertreten durch die Präsidentin Prof. Dr. Sabine Rein<br>
+  Alfred-Wachtel-Str. 8, 78462 Konstanz, Deutschland<br>
+  Tel.: 07531 206-0 · E-Mail: kontakt@htwg-konstanz.de</p>
+  <p>Die Umfrage wird im Rahmen des studentischen Forschungsprojekts FogCast durchgeführt.
+  Ansprechpartner für Fragen zur Umfrage: Felix Zikeli, E-Mail: fe331zik@htwg-konstanz.de</p>
+
+  <h3 style="font:600 16px Inter;margin:1.4em 0 .3em">Datenschutzbeauftragter</h3>
+  <p>Prof. Dr. Marc Strittmatter, Hochschule Konstanz, Alfred-Wachtel-Str. 8, 78462 Konstanz<br>
+  Tel.: 07531 206-755 · E-Mail: dsb@htwg-konstanz.de</p>
+
+  <h2 id="zweck">2. Zweck der Umfrage</h2>
+  <p>Menschen nehmen Nebel unterschiedlich wahr. Mit der Umfrage wollen wir herausfinden, wie Menschen in Konstanz Nebel einschätzen, und daraus eine gemeinsame Nebelskala ableiten. Die Antworten werden dazu mit Messwerten der FogCast-Wetterstation und mit Kennzahlen aus öffentlichen Webcam-Bildern verglichen. Die Teilnahme ist freiwillig; wer nicht teilnimmt, hat keine Nachteile.</p>
+
+  <h2 id="daten">3. Welche Daten wir verarbeiten</h2>
+  <table class="stack">
+    <thead><tr><th>Angabe</th><th>Pflicht?</th><th>Wozu</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Angabe">Nebelstärke (kein Nebel bis 5 Sterne), Nebelart, Blick draußen oder durchs Fenster</td><td data-l="Pflicht?">Nebelstärke ja, Rest nein</td><td data-l="Wozu">Kern der Umfrage</td></tr>
+      <tr><td data-l="Angabe">Einfluss des Nebels auf deine Stimmung</td><td data-l="Pflicht?">nein</td><td data-l="Wozu">Wie Nebel empfunden wird</td></tr>
+      <tr><td data-l="Angabe">Standort: entweder genaue GPS-Koordinaten mit Genauigkeit (nur wenn du die Standortabfrage im Browser erlaubst) oder ein ausgewählter Ort in Konstanz</td><td data-l="Pflicht?">ja, eine der beiden Varianten</td><td data-l="Wozu">Nebel ist örtlich sehr unterschiedlich</td></tr>
+      <tr><td data-l="Angabe">Name – ein Spitz- oder Fantasiename genügt</td><td data-l="Pflicht?">ja</td><td data-l="Wozu">Mehrfache Teilnahmen einer Person erkennen; deine Angaben auf Wunsch wiederfinden und löschen</td></tr>
+      <tr><td data-l="Angabe">Anmerkung (Freitext)</td><td data-l="Pflicht?">nein</td><td data-l="Wozu">Zusätzliche Beobachtungen</td></tr>
+      <tr><td data-l="Angabe">Zeitpunkt, ob du über einen QR-Code kamst, eine zufällige Kennung des Eintrags, Zeitpunkt und Stand deiner Einwilligung</td><td data-l="Pflicht?">automatisch</td><td data-l="Wozu">Zuordnung zu Wetter- und Webcam-Daten; Nachweis der Einwilligung</td></tr>
+    </tbody>
+  </table>
+  <p>Deine IP-Adresse wird <b>nicht</b> zusammen mit deinen Antworten gespeichert. Bitte gib im Namen oder in der Anmerkung keine Angaben ein, die du nicht teilen möchtest (z. B. E-Mail-Adresse oder Telefonnummer).</p>
+
+  <h2 id="rechtsgrundlage">4. Rechtsgrundlage</h2>
+  <p>Wir verarbeiten deine Angaben aufgrund deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du vor dem Absenden mit dem Häkchen erteilst. Die Standortabfrage erfolgt zusätzlich nur, wenn du sie im Browser erlaubst. Du kannst deine Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3 DSGVO), z. B. per E-Mail an fe331zik@htwg-konstanz.de oder dsb@htwg-konstanz.de; die bis dahin erfolgte Verarbeitung bleibt rechtmäßig.</p>
+
+  <h2 id="server">5. Server-Protokolle</h2>
+  <p>Beim Aufruf der Seite verarbeitet der Webserver technisch notwendig deine IP-Adresse, Datum und Uhrzeit, die aufgerufene Adresse und die Kennung deines Browsers, um die Seite auszuliefern und den Betrieb vor Missbrauch zu schützen (Art. 6 Abs. 1 lit. e DSGVO i. V. m. § 4 LDSG Baden-Württemberg). In den Zugriffsprotokollen wird die IP-Adresse nur gekürzt gespeichert (z. B. 141.37.12.0 statt der vollständigen Adresse). Die Protokolle sind in ihrer Größe begrenzt (höchstens 30 MB) und werden fortlaufend überschrieben, ältere Einträge also automatisch gelöscht. Nur das Fehlerprotokoll kann bei technischen Fehlern, etwa beim Schutz vor zu vielen Anfragen, die vollständige IP-Adresse enthalten; es unterliegt derselben Größenbegrenzung. Die Protokolle werden nicht mit deinen Umfrage-Antworten zusammengeführt.</p>
+
+  <h2 id="browser">6. Speicher in deinem Browser</h2>
+  <p>Wir setzen keine Cookies und keine Analyse- oder Tracking-Werkzeuge ein. Im lokalen Speicher deines Browsers (localStorage) legt die Seite nur ab: das Datum deiner letzten Teilnahme und des letzten Pop-ups (damit es nicht ständig erscheint), deinen zuletzt eingegebenen Namen zum Vorausfüllen und – nur falls der Server beim Absenden nicht erreichbar war – eine Kopie deiner Angaben. Diese Daten bleiben auf deinem Gerät, werden nicht übertragen und lassen sich jederzeit über die Browser-Einstellungen („Websitedaten löschen“) entfernen.</p>
+  <p>Schriften werden von unserem eigenen Server geladen, nicht von Drittanbietern.</p>
+
+  <h2 id="webcams">7. Webcams</h2>
+  <p><b>Auswertung auf dem Server:</b> Unser Server ruft regelmäßig Bilder öffentlicher Webcams über den Dienst Windy (windy.com) ab, berechnet daraus Kennzahlen wie Helligkeit und Kontrast und speichert nur diese Zahlen, nicht die Bilder. Dabei werden keine Daten von dir an Windy übertragen.</p>
+  <p><b>Live-Bilder auf der Seite:</b> Die Webcam-Player werden erst eingebunden, wenn du auf „Webcams laden“ klickst. Erst dann baut dein Browser eine Verbindung zu den Servern von Windy auf; Windy erhält dabei insbesondere deine IP-Adresse und Angaben zu deinem Browser. Rechtsgrundlage ist deine Einwilligung durch den Klick (Art. 6 Abs. 1 lit. a DSGVO). Für die Verarbeitung durch Windy gilt die Datenschutzerklärung von Windy (windy.com).</p>
+
+  <h2 id="empfaenger">8. Wer die Daten erhält</h2>
+  <p>Die Daten werden auf Servern der HTWG Konstanz gespeichert. Zugriff auf die vollständigen Daten hat nur das FogCast-Projektteam. Öffentlich auf der Umfrage-Seite angezeigt werden nur zusammengefasste Angaben ohne Namen und Anmerkungen (Nebelstärke, Nebelart, Ort, Zeit). In Auswertungen und Veröffentlichungen des Projekts erscheinen nur zusammengefasste oder anonymisierte Ergebnisse. Eine Weitergabe an Dritte oder eine Übermittlung in Länder außerhalb der EU findet nicht statt.</p>
+
+  <h2 id="dauer">9. Wie lange wir die Daten speichern</h2>
+  <p>Name, Anmerkung und genaue GPS-Koordinaten werden ein Jahr nach deiner Teilnahme automatisch gelöscht bzw. anonymisiert; das entspricht der Laufzeit des Projekts. Danach bleiben nur anonyme Angaben (Nebelstärke, Nebelart, Stimmung, Zeitpunkt und auf etwa 1 km gerundeter Ort) für die Forschung erhalten. Auf Wunsch löschen wir deine Angaben auch früher.</p>
+
+  <h2 id="rechte">10. Deine Rechte</h2>
+  <p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20) sowie das Recht, deine Einwilligung jederzeit zu widerrufen (Art. 7 Abs. 3). Schreib dazu an fe331zik@htwg-konstanz.de oder an den Datenschutzbeauftragten (dsb@htwg-konstanz.de). Damit wir deine Einträge finden, nenne bitte den verwendeten Namen und ungefähr Datum und Uhrzeit deiner Teilnahme.</p>
+  <div class="box"><p>Du hast außerdem das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren, z. B. beim Landesbeauftragten für den Datenschutz und die Informationsfreiheit Baden-Württemberg (www.baden-wuerttemberg.datenschutz.de).</p></div>
+  <p>Eine automatisierte Entscheidungsfindung oder ein Profiling findet nicht statt.</p>
+
+  <footer>FogCast · Nebel-Umfrage · HTWG Konstanz · <a href="https://fogcast.in.htwg-konstanz.de/impressum" target="_blank" rel="noopener">Impressum</a> · <a href="./">Zur Umfrage</a></footer>
+</main>
+<script>{if(document.querySelector('mark.todo'))document.getElementById('draft').style.display='block'}</script>
+</body>
+</html>
